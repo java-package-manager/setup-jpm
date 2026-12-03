@@ -5,11 +5,14 @@ Actions job, and caches what it downloads.
 
 ```yaml
 steps:
-  - uses: actions/checkout@v7
-  - uses: java-package-manager/setup-jpm@v1
-  - run: jpm install --frozen
-  - run: jpm test
-  - run: jpm build
+  - name: Checkout sources
+    uses: actions/checkout@v7
+  - name: Setup JPM
+    uses: java-package-manager/setup-jpm@v1
+  - name: Check
+    run: jpm check --frozen
+  - name: Build
+    run: jpm build
 ```
 
 No `setup-java` step is needed: jpm installs the JDK the project's `project.jsonc` asks for.

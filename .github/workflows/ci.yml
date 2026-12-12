@@ -48,8 +48,9 @@ jobs:
         run: |
           set -eux
           cd "$RUNNER_TEMP"
-          rm -rf demo && mkdir demo && cd demo
+          rm -rf demo
           jpm init demo
+          cd demo
           jpm add --test org.junit.jupiter:junit-jupiter
           jpm test
           jpm build

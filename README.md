@@ -65,20 +65,21 @@ Native builds with GraalVM:
       - run: jpm build --native
 ```
 
-Publishing with the [jpm-publish](https://github.com/java-package-manager/jpm-publish) extension:
+Extensions need no step of their own: declare them in the project (`jpm add maven-publish`), and jpm installs the
+versions pinned in `project.lock`. Publishing to Maven Central with
+[maven-publish](https://github.com/java-package-manager/maven-publish):
 
 ```yaml
       - uses: java-package-manager/setup-jpm@v1
-      - run: jpm add -g github:java-package-manager/jpm-publish
       - run: |
           printf '%s' "$SIGNING_KEY" > "$RUNNER_TEMP/signing.asc"
-          jpm publish central
+          jpm maven-publish central
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}            # the ASCII-armored private key
           JPM_SIGNING_KEY_FILE: ${{ runner.temp }}/signing.asc
           JPM_SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
-          JPM_PUBLISH_CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
-          JPM_PUBLISH_CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_PUBLISH_CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          MAVEN_PUBLISH_CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
 ```
 
 ## Versions

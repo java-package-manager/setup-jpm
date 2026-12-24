@@ -7,7 +7,7 @@ branding:
 
 inputs:
   version:
-    description: "The jpm version: latest (the newest release), canary (the newest prerelease or release, whichever is newer) or a version such as 0.6.0. Left out: the version the project.jsonc in the workspace pins (\"jpm\"), else latest"
+    description: "The jpm version: latest (the newest release), canary (the newest prerelease or release, whichever is newer) or a version such as 0.6.0. Left out: the version the project.jsonc in the workspace pins (\"jpm\"; for a range, the one in project.lock), else latest"
     required: false
     default: ""
   java:

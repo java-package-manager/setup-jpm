@@ -6,11 +6,24 @@ set -euo pipefail
 repo="${JPM_REPO:-java-package-manager/jpm}"
 version="${INPUT_VERSION:-}"
 if [ -z "$version" ]; then
-  # the version the project pins ("jpm" in the root project.jsonc), which jpm would otherwise install on first use
-  manifest="${GITHUB_WORKSPACE:-.}/project.jsonc"
-  if [ -f "$manifest" ]; then
-    version="$(grep -oE '"jpm"[[:space:]]*:[[:space:]]*"[^"]+"' "$manifest" | head -n 1 | sed -E 's/.*"([^"]+)"$/\1/' || true)"
-    [ -n "$version" ] && echo "project.jsonc pins jpm $version"
+  # the project's version ("jpm" in the root project.jsonc), which jpm would otherwise install on first use; for a
+  # range such as ~0.37.0 it is the one project.lock pins
+  jpm_field() {
+    [ -f "$1" ] || return 0
+    grep -oE '"jpm"[[:space:]]*:[[:space:]]*"[^"]+"' "$1" | head -n 1 | sed -E 's/.*"([^"]+)"$/\1/' || true
+  }
+  root="${GITHUB_WORKSPACE:-.}"
+  wanted="$(jpm_field "$root/project.jsonc")"
+  if [ -n "$wanted" ]; then
+    # =1.2.3, 1.2.3!! and [1.2.3] are exact too
+    version="$(printf '%s\n' "$wanted" | sed -nE 's/^(=|\[)?[[:space:]]*v?([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)(!!|\])?$/\2/p')"
+    if [ -n "$version" ]; then
+      echo "project.jsonc pins jpm $version"
+    else
+      version="$(jpm_field "$root/project.lock")"
+      if [ -n "$version" ]; then echo "project.lock pins jpm $version for \"$wanted\""
+      else echo "project.lock pins no jpm for \"$wanted\"; installing the latest release, which picks the version"; fi
+    fi
   fi
 fi
 version="${version:-latest}"

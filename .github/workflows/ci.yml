@@ -106,6 +106,20 @@ jobs:
           cache: "false"
       - run: test "${{ steps.jpm.outputs.version }}" = "0.19.0"
 
+  project-range:
+    name: version from project.lock
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          echo '{ "name": "app", "jpm": "~0.36.0" }' > project.jsonc
+          printf '%s\n' '{' '  "lockfileVersion": 1,' '  "jpm": "0.36.1",' '  "packages": {}' '}' > project.lock
+      - id: jpm
+        uses: ./
+        with:
+          cache: "false"
+      - run: test "${{ steps.jpm.outputs.version }}" = "0.36.1"
+
   missing:
     name: unknown version fails
     runs-on: ubuntu-latest

@@ -15,7 +15,7 @@ inputs:
     required: false
     default: ""
   cache:
-    description: "Cache jpm's downloads (Maven packages, Git mirrors, Git builds and JDKs) between runs, keyed by every project.lock"
+    description: "Cache jpm's downloads (Maven packages, Git mirrors, Git builds and JDKs) and what its extensions cache between runs"
     required: false
     default: "true"
   shims:
@@ -58,6 +58,18 @@ runs:
         key: jpm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/project.lock', '**/project.jsonc') }}
         restore-keys: |
           jpm-${{ runner.os }}-${{ runner.arch }}-
+
+    # What extensions keep in the folder jpm gives them, apart from the downloads: it can be large, and only a
+    # project.lock changes what is in it. Per job, as the first one to end saves a key for good, with only what it used.
+    - name: Cache what extensions keep
+      if: inputs.cache == 'true'
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.install.outputs.home }}/extension-cache
+        key: jpm-extensions-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('**/project.lock') }}
+        restore-keys: |
+          jpm-extensions-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-
+          jpm-extensions-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Install the JDK
       id: java
